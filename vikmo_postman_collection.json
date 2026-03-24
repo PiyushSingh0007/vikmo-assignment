@@ -1,0 +1,356 @@
+{
+  "info": {
+    "name": "Vikmo - Sales Order & Inventory API",
+    "description": "Complete API collection for Vikmo Fresher Assignment.\n\nBase URL: http://localhost:8000\n\nFlow to test:\n1. Create Product → 2. Create Dealer → 3. Create Order → 4. Add Items → 5. Confirm → 6. Deliver",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000", "type": "string" },
+    { "key": "product_id", "value": "1", "type": "string" },
+    { "key": "dealer_id", "value": "1", "type": "string" },
+    { "key": "order_id", "value": "1", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "List All Products",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/api/products/", "host": ["{{base_url}}"], "path": ["api", "products", ""] }
+          }
+        },
+        {
+          "name": "List Products (Search by SKU)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/products/?search=BP",
+              "host": ["{{base_url}}"], "path": ["api", "products", ""],
+              "query": [{ "key": "search", "value": "BP" }]
+            }
+          }
+        },
+        {
+          "name": "Create Product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.collectionVariables.set('product_id', pm.response.json().id);"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"BP-001\",\n  \"name\": \"Brake Pad - Front\",\n  \"description\": \"High performance front brake pad\",\n  \"price\": \"850.00\",\n  \"is_active\": true\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/products/", "host": ["{{base_url}}"], "path": ["api", "products", ""] }
+          }
+        },
+        {
+          "name": "Get Product Detail",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/api/products/{{product_id}}/", "host": ["{{base_url}}"], "path": ["api", "products", "{{product_id}}", ""] }
+          }
+        },
+        {
+          "name": "Update Product",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"BP-001\",\n  \"name\": \"Brake Pad - Front (Updated)\",\n  \"price\": \"900.00\",\n  \"is_active\": true\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/products/{{product_id}}/", "host": ["{{base_url}}"], "path": ["api", "products", "{{product_id}}", ""] }
+          }
+        },
+        {
+          "name": "Delete Product",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base_url}}/api/products/{{product_id}}/", "host": ["{{base_url}}"], "path": ["api", "products", "{{product_id}}", ""] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dealers",
+      "item": [
+        {
+          "name": "List All Dealers",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/api/dealers/", "host": ["{{base_url}}"], "path": ["api", "dealers", ""] }
+          }
+        },
+        {
+          "name": "Create Dealer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.collectionVariables.set('dealer_id', pm.response.json().id);"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dealer_code\": \"DLR-001\",\n  \"name\": \"ABC Motors\",\n  \"email\": \"abc@motors.in\",\n  \"phone\": \"9876543210\",\n  \"address\": \"Shop 12, Auto Market, Delhi\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/dealers/", "host": ["{{base_url}}"], "path": ["api", "dealers", ""] }
+          }
+        },
+        {
+          "name": "Get Dealer Detail (with orders)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/api/dealers/{{dealer_id}}/", "host": ["{{base_url}}"], "path": ["api", "dealers", "{{dealer_id}}", ""] }
+          }
+        },
+        {
+          "name": "Update Dealer",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dealer_code\": \"DLR-001\",\n  \"name\": \"ABC Motors (Updated)\",\n  \"email\": \"abc@motors.in\",\n  \"phone\": \"9999999999\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/dealers/{{dealer_id}}/", "host": ["{{base_url}}"], "path": ["api", "dealers", "{{dealer_id}}", ""] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "List All Orders",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/api/orders/", "host": ["{{base_url}}"], "path": ["api", "orders", ""] }
+          }
+        },
+        {
+          "name": "List Orders (Filter by Status)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/orders/?status=Draft",
+              "host": ["{{base_url}}"], "path": ["api", "orders", ""],
+              "query": [{ "key": "status", "value": "Draft" }]
+            }
+          }
+        },
+        {
+          "name": "List Orders (Filter by Dealer)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/orders/?dealer_id={{dealer_id}}",
+              "host": ["{{base_url}}"], "path": ["api", "orders", ""],
+              "query": [{ "key": "dealer_id", "value": "{{dealer_id}}" }]
+            }
+          }
+        },
+        {
+          "name": "Create Draft Order (with items)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.collectionVariables.set('order_id', pm.response.json().id);"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dealer\": {{dealer_id}},\n  \"notes\": \"Urgent order for Q1\",\n  \"items\": [\n    { \"product\": {{product_id}}, \"quantity\": 10 }\n  ]\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/orders/", "host": ["{{base_url}}"], "path": ["api", "orders", ""] }
+          }
+        },
+        {
+          "name": "Create Empty Draft Order",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dealer\": {{dealer_id}},\n  \"notes\": \"Empty draft\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/orders/", "host": ["{{base_url}}"], "path": ["api", "orders", ""] }
+          }
+        },
+        {
+          "name": "Get Order Detail",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/api/orders/{{order_id}}/", "host": ["{{base_url}}"], "path": ["api", "orders", "{{order_id}}", ""] }
+          }
+        },
+        {
+          "name": "Update Draft Order Notes",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"notes\": \"Updated notes for order\"\n}" },
+            "url": { "raw": "{{base_url}}/api/orders/{{order_id}}/", "host": ["{{base_url}}"], "path": ["api", "orders", "{{order_id}}", ""] }
+          }
+        },
+        {
+          "name": "Confirm Order",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{base_url}}/api/orders/{{order_id}}/confirm/", "host": ["{{base_url}}"], "path": ["api", "orders", "{{order_id}}", "confirm", ""] }
+          }
+        },
+        {
+          "name": "Deliver Order",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{base_url}}/api/orders/{{order_id}}/deliver/", "host": ["{{base_url}}"], "path": ["api", "orders", "{{order_id}}", "deliver", ""] }
+          }
+        },
+        {
+          "name": "Delete Order",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base_url}}/api/orders/{{order_id}}/", "host": ["{{base_url}}"], "path": ["api", "orders", "{{order_id}}", ""] }
+          }
+        },
+        {
+          "name": "Order Summary / Report",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/api/orders/summary/", "host": ["{{base_url}}"], "path": ["api", "orders", "summary", ""] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Order Items",
+      "item": [
+        {
+          "name": "List Order Items",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/api/orders/{{order_id}}/items/", "host": ["{{base_url}}"], "path": ["api", "orders", "{{order_id}}", "items", ""] }
+          }
+        },
+        {
+          "name": "Add Item to Order",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product\": {{product_id}},\n  \"quantity\": 5\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/orders/{{order_id}}/items/", "host": ["{{base_url}}"], "path": ["api", "orders", "{{order_id}}", "items", ""] }
+          }
+        },
+        {
+          "name": "Update Item Quantity",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product\": {{product_id}},\n  \"quantity\": 15,\n  \"unit_price\": \"850.00\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/orders/{{order_id}}/items/1/", "host": ["{{base_url}}"], "path": ["api", "orders", "{{order_id}}", "items", "1", ""] }
+          }
+        },
+        {
+          "name": "Remove Item from Order",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base_url}}/api/orders/{{order_id}}/items/1/", "host": ["{{base_url}}"], "path": ["api", "orders", "{{order_id}}", "items", "1", ""] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Inventory (Admin)",
+      "item": [
+        {
+          "name": "List All Inventory",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/api/inventory/", "host": ["{{base_url}}"], "path": ["api", "inventory", ""] }
+          }
+        },
+        {
+          "name": "Search Inventory",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/inventory/?search=brake",
+              "host": ["{{base_url}}"], "path": ["api", "inventory", ""],
+              "query": [{ "key": "search", "value": "brake" }]
+            }
+          }
+        },
+        {
+          "name": "Manual Stock Adjustment",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 250,\n  \"updated_by\": \"admin\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/inventory/{{product_id}}/", "host": ["{{base_url}}"], "path": ["api", "inventory", "{{product_id}}", ""] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🧪 Test Scenarios",
+      "item": [
+        {
+          "name": "Scenario: Insufficient Stock Confirm (should fail)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dealer\": {{dealer_id}},\n  \"items\": [{ \"product\": {{product_id}}, \"quantity\": 99999 }]\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/orders/", "host": ["{{base_url}}"], "path": ["api", "orders", ""] }
+          }
+        },
+        {
+          "name": "Scenario: Edit Confirmed Order (should fail)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"notes\": \"This should be rejected\"\n}" },
+            "url": { "raw": "{{base_url}}/api/orders/{{order_id}}/", "host": ["{{base_url}}"], "path": ["api", "orders", "{{order_id}}", ""] }
+          }
+        },
+        {
+          "name": "Scenario: Deliver Draft Order (should fail)",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{base_url}}/api/orders/{{order_id}}/deliver/", "host": ["{{base_url}}"], "path": ["api", "orders", "{{order_id}}", "deliver", ""] }
+          }
+        }
+      ]
+    }
+  ]
+}
